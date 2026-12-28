@@ -1,8 +1,9 @@
 import React, { Component } from "react";
 import { StyleSheet, Text, View, StatusBar } from "react-native";
+import * as Location from "expo-location";
 import Weather from "./Weather";
 
-const API_KEY = "0f328c07b43cf963fe0da3ab0bd8c2ba";
+const API_KEY = process.env.EXPO_PUBLIC_OPENWEATHER_API_KEY;
 
 export default class App extends Component {
   state = {
@@ -11,31 +12,29 @@ export default class App extends Component {
     temperature:null,
     name:null
   };
-  componentDidMount() {
-    navigator.geolocation.getCurrentPosition(
-      position => {
-        this._getWeather(position.coords.latitude, position.coords.longitude);
-      },
-
-      error => {
-        console.log(error);
-        error: error;
-      }
-    );
+  async componentDidMount() {
+    try {
+      const { granted } = await Location.requestForegroundPermissionsAsync();
+      if (!granted) throw new Error("Location permission denied");
+      const { coords } = await Location.getCurrentPositionAsync();
+      await this._getWeather(coords.latitude, coords.longitude);
+    } catch (error) {
+      console.log(error);
+      this.setState({ error: error.message });
+    }
   }
 
-  _getWeather = (lat, long) => {
-    fetch(
-      `http://api.openweathermap.org/data/2.5/weather?lat=${lat}&lon=${long}&APPID=${API_KEY}`
-      )
-      .then(response => response.json())
-      .then(json => {
-        this.setState({
-          temperature:json.main.temp,
-          name:json.weather[0].main,
-          isLoaded: true
-        })
-      });
+  _getWeather = async (lat, long) => {
+    const response = await fetch(
+      `https://api.openweathermap.org/data/2.5/weather?lat=${lat}&lon=${long}&APPID=${API_KEY}`
+    );
+    const json = await response.json();
+    if (!response.ok) throw new Error(json.message);
+    this.setState({
+      temperature: json.main.temp,
+      name: json.weather[0].main,
+      isLoaded: true
+    });
   };
 
   render() {
