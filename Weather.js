@@ -2,7 +2,6 @@ import React, { Component } from "react";
 import { StyleSheet, Text, View } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import {MaterialCommunityIcons} from "@expo/vector-icons"
-import PropTypes from 'prop-types';
 
 const weatherCases = {
   Rain: {
@@ -47,7 +46,7 @@ const weatherCases = {
     subtitle: "Don't know what that is",
     icon: "weather-windy"
   },
-  Clouds:{
+  Mist:{
     colors:['#89F7FE',"#66A6FF"],
     title: "Mist!",
     subtitle: "It's like you have no glasses on.",
@@ -56,25 +55,20 @@ const weatherCases = {
 }
 
 function Weather({weatherName, temp}){
-  console.log(weatherName);
+  const { colors, title, subtitle, icon } = weatherCases[weatherName] || weatherCases.Mist;
   return (
-    <LinearGradient colors={weatherCases[weatherName].colors} style={styles.container}>
+    <LinearGradient colors={colors} style={styles.container}>
     <View style={styles.upper}>
-        <MaterialCommunityIcons color="white" size={144} name={weatherCases[weatherName].icon} />
+        <MaterialCommunityIcons color="white" size={144} name={icon} />
         <Text style={styles.temp}>{temp}º</Text>
       </View>
       <View style={styles.lower}>
-        <Text style={styles.title}>{weatherCases[weatherName].title}</Text>
-        <Text style={styles.subtitle}>{weatherCases[weatherName].subtitle}</Text>
+        <Text style={styles.title}>{title}</Text>
+        <Text style={styles.subtitle}>{subtitle}</Text>
       </View>
     </LinearGradient>
   );
 }
-
-Weather.propTypes = {
-  temp: PropTypes.number.isRequired,
-  weatherName: PropTypes.string.isRequired
-};
 
 export default Weather;
 
